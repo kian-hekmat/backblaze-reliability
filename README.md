@@ -114,9 +114,13 @@ the result tables.
 > at failure, we’d need each failed drive's temperature on its failure day.
 
 **How it works:**
-- [`src/reliability/qa_tools.py`](src/reliability/qa_tools.py) loads 9 result CSVs (the Tableau extracts and the
-  Phase 4–5 outputs) into a local DuckDB file, then reopens it read-only with file access and settings locked. It
-  defines the three tools:
+- [`src/reliability/qa_tools.py`](src/reliability/qa_tools.py) loads 9 summary tables
+  (about 3,000 rows) into a local DuckDB file, then reopens it read-only with file access and settings locked. Five
+  tables cover failure rates for Q3 2023–Q2 2026: AFR per model for the whole window and per quarter, Bayesian
+  intervals, Kaplan-Meier survival curves and Weibull hazard shapes. Four cover early warning in the test period: each
+  alert method's metrics overall and by manufacturer, the alert-budget trade-off, days of warning per failed drive, and
+  feature importance. There is no raw daily telemetry, so questions about individual drive readings such as temperature
+  can't be answered. It defines the three tools:
   - `list_tables`: each table's name, row count and description.
   - `describe_table`: a table's columns and 3 sample rows.
   - `run_sql`: runs a query and returns at most 50 rows. SQL errors go back to the model as text, so it can fix the
