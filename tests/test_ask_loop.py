@@ -17,7 +17,7 @@ def function_call(call_id, name, arguments):
 
 def reply(text=None, calls=()):
     output = [NS(type="reasoning")] + list(calls) + ([NS(type="message")] if text else [])
-    return NS(output=output, output_text=text or "", status="completed",
+    return NS(output=output, output_text=text or "", status="completed", reasoning=NS(effort="medium"),
               usage=NS(input_tokens=100, output_tokens=10, output_tokens_details=NS(reasoning_tokens=4)))
 
 
@@ -52,6 +52,7 @@ def test_tool_result_goes_back_then_answer(con):
     assert call in second and second[1].type == "reasoning"  # model's own items are sent back
     assert trace["input_tokens"] == 200 and trace["output_tokens"] == 20 and trace["reasoning_tokens"] == 8
     assert client.kwargs == {} and trace["effort"] is None  # no effort sent unless asked for
+    assert trace["effort_applied"] == "medium"  # the effort the API reports it used
 
 
 def test_effort_is_sent_when_given(con):

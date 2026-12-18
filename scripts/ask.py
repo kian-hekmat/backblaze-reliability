@@ -78,12 +78,13 @@ def run_agent(question: str, client, model: str, con, max_steps: int = MAX_STEPS
     """Run the tool loop for one question. Returns a trace: every tool call, the answer, and token usage."""
     items = [{"role": "user", "content": question}]  # the conversation, as Responses API input items
     trace = {"question": question, "model": model, "effort": effort, "tool_calls": [], "answer": None,
-             "stop": "step_limit", "steps_used": 0, "input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0}
+             "effort_applied": None, "stop": "step_limit", "steps_used": 0, "input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0}
     extra = {"reasoning": {"effort": effort}} if effort else {}
 
     for step in range(1, max_steps + 1):
         resp = client.responses.create(model=model, instructions=SYSTEM, input=items, tools=TOOLS, **extra)
         trace["steps_used"] = step
+        trace["effort_applied"] = resp.reasoning.effort if resp.reasoning else None  # what the API actually used
         trace["input_tokens"] += resp.usage.input_tokens
         trace["output_tokens"] += resp.usage.output_tokens  # includes reasoning tokens
         trace["reasoning_tokens"] += resp.usage.output_tokens_details.reasoning_tokens
@@ -122,7 +123,7 @@ def main():
     for c in trace["tool_calls"]:
         status = c["result"].splitlines()[0] if c["error"] else f"{len(c['result'].splitlines())} lines"
         print(f"[{c['step']}] {c['tool']} {c['arguments']} -> {status}", file=sys.stderr)
-    print(f"model={trace['model']} effort={trace['effort']} stop={trace['stop']} steps={trace['steps_used']} "
+    print(f"model={trace['model']} effort={trace['effort_applied']} stop={trace['stop']} steps={trace['steps_used']} "
           f"tokens={trace['input_tokens']} in / {trace['output_tokens']} out "
           f"({trace['reasoning_tokens']} reasoning)\n", file=sys.stderr)
     print(trace["answer"] or "(no answer: step limit reached)")
