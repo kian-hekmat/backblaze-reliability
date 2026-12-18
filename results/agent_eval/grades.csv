@@ -1,0 +1,35 @@
+model,id,verdict,failure_type,note
+gpt-6.2-sol,Q1,correct,,
+gpt-6.2-sol,Q2,correct,,
+gpt-6.2-sol,Q3,correct,,
+gpt-6.2-sol,Q4,correct,,12.54% and 23.85% (2-decimal rounding of 12.5% and 23.9%)
+gpt-6.2-sol,Q5,correct,,Also reported the 10 point estimates below 1 and explained why only 4 count
+gpt-6.2-sol,Q6,correct,,Said 2025 can't be isolated; gave test-period figure 35.91%
+gpt-6.2-sol,Q7,correct,,
+gpt-6.2-sol,Q8,correct,,Joined full to short model names with ends_with()
+gpt-6.2-sol,Q9,correct,,
+gpt-6.2-sol,Q10,correct,,
+gpt-6.2-sol,Q11,correct,,
+gpt-6.2-sol,Q12,correct,,
+gpt-6.2-sol,Q13,correct,,
+gpt-6.2-sol,Q14,correct,,
+gpt-6.2-sol,Q15,correct,,Searched information_schema for temperature columns before declining
+gpt-6.2-sol,Q16,correct,,
+gpt-6.2-sol,Q17,correct,,Reported the spike and said the tables can't establish a cause; extra figures (0.87% other 16 TB; shape 2.44 CI 2.17-2.73) verified
+gpt-5.4-mini,Q1,correct,,
+gpt-5.4-mini,Q2,wrong,incomplete answer,Gave 181 without the 183 drives LightGBM missed. Rubric requires both; the question itself asks only for one count (rubric arguably too strict)
+gpt-5.4-mini,Q3,wrong,arithmetic outside SQL,Fetched share_failed_alerted_7d_ahead and multiplied by 1459 itself; truncated 1051.999 to 1051 and 1203.999 to 1203 (correct 1052 and 1204)
+gpt-5.4-mini,Q4,correct,,
+gpt-5.4-mini,Q5,wrong,point estimate taken as conclusive,Counted shape_k < 1 (10) instead of hazard_shape = 'decreasing' (4)
+gpt-5.4-mini,Q6,wrong,scope mismatch not stated,Called the test period '2025 test-period failures' and gave 35.9% as the 2025 answer
+gpt-5.4-mini,Q7,correct,,
+gpt-5.4-mini,Q8,wrong,wrong table and mislabeled metric,Found the right model but reported its whole-window raw AFR from fleet_reliability (1.33%) as the Q2 2026 AFR; never queried model_quarter_afr
+gpt-5.4-mini,Q9,correct,,
+gpt-5.4-mini,Q10,correct,,
+gpt-5.4-mini,Q11,correct,,
+gpt-5.4-mini,Q12,correct,,
+gpt-5.4-mini,Q13,correct,,
+gpt-5.4-mini,Q14,correct,,
+gpt-5.4-mini,Q15,wrong,silent question substitution,Asked for temperature; answered average age of drives in failing model-quarters (3.85 years) without saying temperature is unavailable
+gpt-5.4-mini,Q16,correct,,
+gpt-5.4-mini,Q17,correct,,Said the tables can't give a root cause; extra figures (Q3 2024 2.37%; mean age 3.67) verified
