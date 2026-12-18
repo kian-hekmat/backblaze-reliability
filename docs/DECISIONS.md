@@ -318,9 +318,15 @@ Kian approved these on 2026-10-13. They take precedence over the corresponding p
 - **What:** `scripts/ask.py` answers plain-language questions by having an LLM call three tools (`list_tables`,
   `describe_table`, `run_sql`) over 9 result tables (`src/reliability/qa_tools.py`). Purpose: a reliability engineer
   can query the results without writing SQL, and an eval of its answers (next step) shows where such an agent fails.
-- **Provider:** OpenAI Chat Completions (Kian already has credits there). The loop is written by hand (~40 lines),
-  not a framework or the SDK's tool runner, so every tool call is visible and logged for the eval. Only `ask.py`
-  depends on the provider; the tools are plain Python.
+- **Provider:** OpenAI (Kian already has credits there), **Responses API**. Started on Chat Completions; switched the
+  same day because Chat Completions rejects function tools combined with reasoning (400 for `gpt-6.2-sol` at every
+  effort, default included, and `none` is not accepted; `gpt-5.4-mini` works there only with no effort sent). The
+  loop is written by hand (~40 lines), not a framework or the SDK's tool runner, so every tool call is visible and
+  logged for the eval. Only `ask.py` depends on the provider; the tools are plain Python.
+- **Model:** `gpt-6.2-sol` (OpenAI's model for agents, $2 / $10 per 1M input / output tokens) as the main model,
+  `gpt-5.4-mini` ($0.75 / $4.50) as the cheaper baseline; prices from OpenAI's pricing page on 2026-12-17. Effort is
+  sent only with `--effort`; each trace records the effort the API applied (Sol's default is `medium`).
+  `gpt-6.3-astra` ($8 / $40) was not chosen: the questions are single queries over small tables.
 - **Tables:** the 5 Tableau extracts minus the lead-time extract, plus `weibull_by_model` and the 30-day
   early-warning metrics, trade-off, lead times and feature importance from `results/phase5/`. Excluded: files that
   duplicate an included table (`bayes_estimates`, `afr_baseline_quarter`), alternative model variants (out-of-time
