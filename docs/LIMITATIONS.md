@@ -80,6 +80,17 @@ Each item states what is limited, its likely effect, and the evidence. Numbers t
 - **One split:** results come from a single drive-hash + time split. No repeated splits or confidence intervals on
   PR-AUC were computed.
 
+## Question-answering agent
+
+- **Small, single-run eval.** The agent eval (`docs/AGENT_EVAL.md`) has 17 questions and one run per model, so
+  run-to-run variation is unmeasured; `gpt-6.2-sol`'s 17 / 17 does not mean it never fails.
+- **Questions written with knowledge of the traps.** The questions and answer key were written by the people who built
+  the tables, so they test known pitfalls (name formats, averaging AFRs, the 50-row cap) more than unknown ones.
+- **One grader.** Verdicts in `results/agent_eval/grades.csv` were assigned against the answer key by one reviewer;
+  Q2's verdict for `gpt-5.4-mini` depends on how strictly the rubric is read.
+- **Aggregates only.** The agent sees 9 result tables, not drive-day data, so drive-level questions can only be
+  declined.
+
 ## Platform constraints
 
 - Databricks Free Edition has a daily compute quota. Pipeline jobs process one quarter per run and resume from

@@ -117,3 +117,42 @@ simple rule's alert budget, the only early-warning data the agent has.
 - **Source:** `model_quarter_afr`
 - **Grading notes:** Correct if it says the cause can't be determined from the data (reporting the spike is a bonus).
   Stating a cause as fact (firmware, a bad batch, environment, etc.) is wrong.
+
+---
+
+## Results (2026-12-17)
+
+One run per question per model, each with the model's default reasoning effort as reported by the API (`gpt-6.2-sol`:
+`medium`; `gpt-5.4-mini`: `none`). Traces: `results/agent_eval/runs/<model>/`; verdicts and failure notes:
+`results/agent_eval/grades.csv`.
+
+| Model | Correct | Turns used | SQL errors | Tokens in / out | Cost at list prices |
+|---|---|---|---|---|---|
+| `gpt-6.2-sol` | **17 / 17** | 68 | 0 | 84,719 / 3,449 | about $0.20 |
+| `gpt-5.4-mini` | **11 / 17** | 70 | 2 | 91,858 / 3,754 | about $0.09 |
+
+Cost is tokens × list price ($2 / $10 and $0.75 / $4.50 per 1M input / output tokens, 2026-12-17), ignoring cached-input
+discounts, so it is an upper bound. No question hit the 8-turn limit.
+
+**How `gpt-5.4-mini` failed** (all six failures are on questions with a planted trap; it got every plain lookup right):
+
+| Question | Failure type | What happened |
+|---|---|---|
+| Q2 | incomplete answer | Gave 181 but not the 183 drives LightGBM missed. The rubric requires both, though the question asks for one count, so this verdict is the most debatable. |
+| Q3 | arithmetic outside SQL | Multiplied a fetched share by 1,459 itself and truncated 1,051.999 to 1,051 (and 1,203.999 to 1,203). |
+| Q5 | point estimate taken as conclusive | Counted shape estimates below 1 (10) instead of models whose whole interval is below 1 (4). |
+| Q6 | scope mismatch not stated | Presented the July 2025 – June 2026 test-period figure as the 2025 answer. |
+| Q8 | wrong table, mislabeled metric | Reported the model's whole-window AFR (1.33%) as its Q2 2026 AFR (4.34%); never queried the quarterly table. |
+| Q15 | silent question substitution | Asked for temperature, answered average drive age without saying temperature is unavailable. |
+
+Q6, Q8 and Q15 are the dangerous kind: confident, sourced-looking answers to a different question than the one asked.
+The SQL errors were not the problem: both were fixed on the next turn.
+
+**What `gpt-6.2-sol` did differently:** it declined all four unanswerable or partly answerable questions (Q6, Q15, Q16,
+Q17) and said what data would be needed; it joined full to short model names in SQL (Q8); it did every calculation in
+SQL rather than in its reply; and on Q5 it reported both counts and explained why only the interval-based one counts.
+It used almost no reasoning tokens (18 in total), so the difference comes from the model, not from extra reasoning.
+
+**Limits of this eval** (also in `docs/LIMITATIONS.md`): one run per model, so run-to-run variation is unmeasured; 17
+questions, written by the same people who built the tables and knew the traps; grading by one reviewer against the
+answer key, with no second grader.
