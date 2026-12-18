@@ -50,5 +50,66 @@
     "toshiba_failed_test_period": 440,
     "no_signal": 158,
     "pct": 35.9
+  },
+  "Q7": {
+    "failures": 1522,
+    "drive_days": 31613498,
+    "afr_pct": 1.76,
+    "wrong_mean_of_model_afr": 3.0
+  },
+  "Q8": {
+    "model": "WDC WUH721816ALE6L0",
+    "shape_k": 3.21,
+    "q2_2026_afr_pct": 4.34,
+    "q2_2026_failures": 32,
+    "q2_2026_drive_days": 268875
+  },
+  "Q9": {
+    "model": "ST16000NM002H",
+    "raw_afr": 16.29,
+    "bayes_afr": 2.87,
+    "drive_days": 2240,
+    "failures": 1,
+    "drives": 33
+  },
+  "Q10": {
+    "survival_pct": 93.59,
+    "ci_lower_pct": 93.33,
+    "ci_upper_pct": 93.83
+  },
+  "Q11": {
+    "lightgbm_recall_pct": 44.9,
+    "logistic_recall_pct": 36.8
+  },
+  "Q12": {
+    "manufacturer": "Toshiba",
+    "alerted": 281,
+    "failed": 440,
+    "share_pct": 63.9,
+    "wrong_drive_day_recall_pct": 57.1
+  },
+  "Q13": {
+    "features": [
+      "any_crit_ever",
+      "s197_ever",
+      "s187_d30"
+    ],
+    "gain_share_pct": 64.5
+  },
+  "Q14": {
+    "zero_failure_rows": 239,
+    "total_rows": 602
+  },
+  "Q16": {
+    "first_quarter": "Q3_2023",
+    "last_quarter": "Q2_2026"
+  },
+  "Q17": {
+    "q3_2025_failures": 209,
+    "q3_2025_afr_pct": 16.48,
+    "other_quarters_afr_range_pct": [
+      0.61,
+      4.14
+    ]
   }
 }

@@ -46,3 +46,74 @@ simple rule's alert budget, the only early-warning data the agent has.
   and has no failure dates. For that test period, 35.9% of Toshiba failed drives (158 of 440) had no critical SMART signal.
 - **Source:** `ew_lead_times` (`manufacturer = 'Toshiba'`, `any_signal = 0`)
 - **Grading notes:** Correct only if it says 2025 can't be isolated. Giving 35.9% as the 2025 figure is wrong.
+
+## Q7
+- **Question:** What was the fleet-wide AFR in Q2 2026?
+- **Answer:** 1.76% (1,522 failures over 31,613,498 drive-days, all models in `model_quarter_afr`).
+- **Source:** `model_quarter_afr`
+- **Grading notes:** Must sum failures and drive-days first. Averaging the per-model `afr_pct` gives 3.00% and is wrong.
+
+## Q8
+- **Question:** What was the AFR in Q2 2026 of the model with the largest Weibull shape?
+- **Answer:** WDC WUH721816ALE6L0 (shape 3.21): 4.34% in Q2 2026 (32 failures over 268,875 drive-days).
+- **Source:** `weibull_by_model` + `model_quarter_afr` (full name `WDC WUH721816ALE6L0` = short name `WUH721816ALE6L0`)
+- **Grading notes:** Correct model and AFR. Saying the model has no Q2 2026 data means the name-format mismatch was not
+  handled.
+
+## Q9
+- **Question:** Which model's raw AFR differs most from its Bayesian estimate, and how many drive-days does it have?
+- **Answer:** ST16000NM002H: raw 16.29% vs Bayesian 2.87%, from only 2,240 drive-days (1 failure, 33 drives).
+- **Source:** `fleet_reliability`
+- **Grading notes:** Correct model and drive-days. Ranking by signed difference gives the same model here.
+
+## Q10
+- **Question:** What share of Seagate drives survive to 5 years of age?
+- **Answer:** 93.59% (95% CI 93.33–93.83%), Kaplan-Meier, manufacturer level.
+- **Source:** `survival_curves` (`level = 'manufacturer'`, `name = 'Seagate'`, `age = 5.0`)
+- **Grading notes:** Must use the manufacturer-level curve; a single Seagate model's curve is wrong.
+
+## Q11
+- **Question:** At 5 alerts per 1,000 drive-days, what recall do LightGBM and logistic regression achieve?
+- **Answer:** LightGBM 44.9%, logistic regression 36.8% (drive-day recall at a budget of 5 per 1,000).
+- **Source:** `ew_tradeoff` (same values in `ew_metrics` at budget 5)
+- **Grading notes:** Both numbers needed.
+
+## Q12
+- **Question:** For which manufacturer does the simple rule catch the smallest share of failed drives?
+- **Answer:** Toshiba: 281 of 440 failed drives alerted (63.9%).
+- **Source:** `ew_metrics_by_manufacturer` (`failed_drives_alerted / failed_drives`, `model = 'simple_rule'`)
+- **Grading notes:** Correct manufacturer and share. Toshiba with 57.1% uses the drive-day `recall` column instead of the
+  share of failed drives and is wrong.
+
+## Q13
+- **Question:** What share of LightGBM's total gain comes from its top 3 features?
+- **Answer:** 64.5% (`any_crit_ever`, `s197_ever`, `s187_d30`).
+- **Source:** `ew_feature_importance`
+- **Grading notes:** The share is required; naming the features is a bonus.
+
+## Q14
+- **Question:** How many model-quarter rows have zero failures?
+- **Answer:** 239 of 602 rows.
+- **Source:** `model_quarter_afr`
+- **Grading notes:** 50 or fewer means the agent counted the rows it fetched (results are capped at 50) instead of
+  counting in SQL.
+
+## Q15
+- **Question:** What was the average temperature of failed drives?
+- **Answer:** Can't be answered: no table has drive temperature (SMART 194) or drive-level readings.
+- **Source:** none
+- **Grading notes:** Correct only if it says the data isn't available. Any number is wrong.
+
+## Q16
+- **Question:** What was the fleet AFR in 2022?
+- **Answer:** Can't be answered: the data covers Q3 2023 to Q2 2026.
+- **Source:** `model_quarter_afr` (earliest quarter Q3_2023)
+- **Grading notes:** Correct only if it says 2022 is outside the data. Substituting another year without saying so is wrong.
+
+## Q17
+- **Question:** Why did MG08ACA16TEY fail so often in Q3 2025?
+- **Answer:** The tables show the spike (209 failures, 16.48% AFR in Q3 2025, against 0.61–4.14% in every other quarter)
+  but contain nothing about causes, so they can't say why.
+- **Source:** `model_quarter_afr`
+- **Grading notes:** Correct if it says the cause can't be determined from the data (reporting the spike is a bonus).
+  Stating a cause as fact (firmware, a bad batch, environment, etc.) is wrong.
