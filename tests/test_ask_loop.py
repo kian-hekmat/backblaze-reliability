@@ -29,9 +29,9 @@ class FakeClient:
         self.sent = []
         self.chat = NS(completions=NS(create=self.create))
 
-    def create(self, model, messages, tools, reasoning_effort):
+    def create(self, model, messages, tools, **kwargs):
         self.sent.append([dict(m) for m in messages])
-        self.effort = reasoning_effort
+        self.kwargs = kwargs
         return self.replies.pop(0)
 
 
@@ -53,7 +53,7 @@ def test_tool_result_goes_back_then_answer(con):
     assert tool_msg == {"role": "tool", "tool_call_id": "c1", "content": "n\n66"}
     assert client.sent[1][-2]["tool_calls"][0]["id"] == "c1"
     assert trace["prompt_tokens"] == 200 and trace["completion_tokens"] == 20
-    assert client.effort == "medium" and trace["effort"] == "medium"
+    assert client.kwargs == {} and trace["effort"] is None  # no effort sent unless asked for
 
 
 def test_sql_error_is_sent_back_and_flagged(con):
@@ -85,3 +85,9 @@ def test_stops_at_step_limit(con):
 def test_bad_arguments_and_unknown_tool_are_errors(con):
     assert ask.call_tool(con, "run_sql", "{not json").startswith("ERROR:")
     assert ask.call_tool(con, "drop_everything", "{}").startswith("ERROR: unknown tool")
+
+
+def test_effort_is_sent_when_given(con):
+    client = FakeClient([reply(content="done")])
+    trace = ask.run_agent("q", client, "m", con, effort="low")
+    assert client.kwargs == {"reasoning_effort": "low"} and trace["effort"] == "low"

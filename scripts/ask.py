@@ -18,7 +18,9 @@ from openai import OpenAI
 from reliability import qa_tools
 
 MAX_STEPS = 8
-EFFORT = "medium"  # set explicitly so runs are reproducible; the API default is not documented per model
+# Reasoning effort is sent only when given: in Chat Completions, gpt-5.4-mini and gpt-6.2-sol reject function tools
+# combined with an explicit reasoning_effort (400 error, 2026-12-17). None = use the model's default.
+EFFORT = None
 DB_PATH = qa_tools.ROOT / "data" / "qa.duckdb"
 
 SYSTEM = """You answer questions about a reliability analysis of Backblaze's public hard-drive data \
@@ -79,15 +81,15 @@ def call_tool(con, name: str, arguments: str) -> str:
     return f"ERROR: unknown tool '{name}'"
 
 
-def run_agent(question: str, client, model: str, con, max_steps: int = MAX_STEPS, effort: str = EFFORT) -> dict:
+def run_agent(question: str, client, model: str, con, max_steps: int = MAX_STEPS, effort: str | None = EFFORT) -> dict:
     """Run the tool loop for one question. Returns a trace: every tool call, the answer, and token usage."""
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
     trace = {"question": question, "model": model, "effort": effort, "tool_calls": [], "answer": None,
              "stop": "step_limit", "steps_used": 0, "prompt_tokens": 0, "completion_tokens": 0}
 
     for step in range(1, max_steps + 1):
-        resp = client.chat.completions.create(
-            model=model, messages=messages, tools=TOOLS, reasoning_effort=effort)
+        extra = {"reasoning_effort": effort} if effort else {}
+        resp = client.chat.completions.create(model=model, messages=messages, tools=TOOLS, **extra)
         trace["steps_used"] = step
         if resp.usage:
             trace["prompt_tokens"] += resp.usage.prompt_tokens
