@@ -13,6 +13,7 @@ dependencies = [
     "numpyro",
     "scikit-learn",
     "lightgbm",
+    "openai>=3.72.0",
 ]
 
 [dependency-groups]

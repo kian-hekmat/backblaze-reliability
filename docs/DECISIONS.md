@@ -312,3 +312,23 @@ Kian approved these on 2026-10-13. They take precedence over the corresponding p
 - Kian confirmed (2026-10-15) that the displayed numbers match the spec's check values. The dashboard can't be read
   programmatically (Tableau Public renders client-side), so this check rests on Kian.
 - The planned independent viewer check was **waived by Kian** (2026-10-15) and not performed.
+
+## 2026-12-17 — Question-answering agent over the result tables
+
+- **What:** `scripts/ask.py` answers plain-language questions by having an LLM call three tools (`list_tables`,
+  `describe_table`, `run_sql`) over 9 result tables (`src/reliability/qa_tools.py`). Purpose: a reliability engineer
+  can query the results without writing SQL, and an eval of its answers (next step) shows where such an agent fails.
+- **Provider:** OpenAI Chat Completions (Kian already has credits there). The loop is written by hand (~40 lines),
+  not a framework or the SDK's tool runner, so every tool call is visible and logged for the eval. Only `ask.py`
+  depends on the provider; the tools are plain Python.
+- **Tables:** the 5 Tableau extracts minus the lead-time extract, plus `weibull_by_model` and the 30-day
+  early-warning metrics, trade-off, lead times and feature importance from `results/phase5/`. Excluded: files that
+  duplicate an included table (`bayes_estimates`, `afr_baseline_quarter`), alternative model variants (out-of-time
+  prediction variants, age curves), and the 7-day horizon, so the model is not choosing between near-copies.
+  Drive-day data is not available to the agent (it lives in Databricks); questions that need it should be declined.
+- **Read-only:** the CSVs are loaded into a DuckDB file that is reopened with `read_only=True`,
+  `enable_external_access=false` and `lock_configuration=true`. Tests confirm file reads, file writes, `ATTACH`,
+  setting changes and DDL/DML all fail. Results are capped at 50 rows with a truncation note; SQL errors go back to
+  the model as the tool result so it can retry.
+- **Step limit:** 8 model turns, not 5: a normal path (list, describe, query, fix query, answer) already uses 5.
+  Hitting the limit is recorded as its own outcome.
