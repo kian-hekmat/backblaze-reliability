@@ -90,3 +90,10 @@ def test_stops_at_step_limit(con):
 def test_bad_arguments_and_unknown_tool_are_errors(con):
     assert ask.call_tool(con, "run_sql", "{not json").startswith("ERROR:")
     assert ask.call_tool(con, "drop_everything", "{}").startswith("ERROR: unknown tool")
+
+
+def test_eval_questions_parse():
+    import agent_eval
+    qs = agent_eval.load_questions()
+    assert list(qs) == [f"Q{i}" for i in range(1, len(qs) + 1)] and len(qs) == 17
+    assert all(q.strip() and not q.startswith("*") for q in qs.values())
