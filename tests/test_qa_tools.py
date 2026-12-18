@@ -18,9 +18,8 @@ def test_every_table_loads_with_csv_row_count(con):
 
 
 def test_list_tables_names_every_table(con):
-    out = q.list_tables(con)
-    for name in q.TABLES:
-        assert out.count(f"{name} (") == 1
+    lines = q.list_tables(con).splitlines()
+    assert [line.split(" (")[0] for line in lines] == list(q.TABLES)  # one line per table, starting with its name
 
 
 def test_describe_table_columns_and_sample(con):
