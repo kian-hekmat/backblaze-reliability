@@ -87,6 +87,72 @@ Backblaze quarterly ZIPs
 3. **Run SMART alerting from a model at a chosen alert budget**, not the "any nonzero" rule, and rely on redundancy
    for failures that give no warning.
 
+## Data Agent
+
+A question-answering agent that answers plain-English questions about these results by writing its own SQL against
+the result tables.
+
+**Examples** (`gpt-6.2-sol`, answers copied from the [eval traces](results/agent_eval/runs/gpt-6.2-sol/)):
+
+> **Q:** Among drive models with at least 5,000 drives, which has the highest Bayesian AFR, and what is its 90% interval?
+>
+> **A:** The **HGST HUH721212ALN604** had the highest Bayesian annualized failure rate among models with at least
+> 5,000 drives: **4.34% per year**, with a **90% credible interval of 3.58% to 5.33% per year**. The model had 10,957
+> drives in the `fleet_reliability` table.
+
+> **Q:** Of the 26 models with at least 30 failures, how many show early-life failures?
+>
+> **A:** **4 of the 26 drive models** with at least 30 failures show an early-life failure pattern: their Weibull 95%
+> confidence intervals for the shape parameter are entirely below 1, indicating that failure risk decreases with age.
+> In the `weibull_by_model` table, 10 models had a point estimate below 1, but only 4 met that confidence-interval
+> criterion.
+
+> **Q:** What was the average temperature of failed drives?
+>
+> **A:** The average temperature of failed drives can’t be calculated from the available tables. `ew_lead_times`
+> identifies failed drives in the test period, but it doesn’t contain temperature readings. To calculate the average
+> at failure, we’d need each failed drive's temperature on its failure day.
+
+**How it works:**
+- [`src/reliability/qa_tools.py`](src/reliability/qa_tools.py) loads 9 result CSVs (the Tableau extracts and the
+  Phase 4–5 outputs) into a local DuckDB file, then reopens it read-only with file access and settings locked. It
+  defines the three tools:
+  - `list_tables`: each table's name, row count and description.
+  - `describe_table`: a table's columns and 3 sample rows.
+  - `run_sql`: runs a query and returns at most 50 rows. SQL errors go back to the model as text, so it can fix the
+    query and retry.
+- [`scripts/ask.py`](scripts/ask.py) runs the loop on the OpenAI Responses API. The model calls a tool, the script
+  runs it and sends the result back, and the loop stops when the model answers or after 8 turns. The system prompt
+  requires every number to come from a query, and an answer that names what is missing when the tables can't answer.
+- [`scripts/agent_eval.py`](scripts/agent_eval.py) runs the 17 questions in [`docs/AGENT_EVAL.md`](docs/AGENT_EVAL.md).
+  The answer key is computed separately in pandas by
+  [`scripts/agent_eval_reference.py`](scripts/agent_eval_reference.py).
+
+**Performance on 17 questions** (one run per model; graded against the answer key):
+
+| Model | Correct | SQL errors | Cost at list prices |
+|---|---|---|---|
+| `gpt-6.2-sol` | **17 / 17** | 0 | about $0.20 |
+| `gpt-5.4-mini` | **11 / 17** | 2 (both fixed on the next turn) | about $0.09 |
+
+All six of `gpt-5.4-mini`'s misses were on questions with a known trap. Three were confident answers to a different
+question. For example, asked for the average temperature of failed drives, it answered average drive age without saying
+temperature isn't in the tables. `gpt-6.2-sol` declined all four questions the tables can't fully answer and did every
+calculation in SQL. Verdicts and failure types: [`grades.csv`](results/agent_eval/grades.csv); full write-up and eval
+limits: [`docs/AGENT_EVAL.md`](docs/AGENT_EVAL.md#results-2026-12-17).
+
+**Run it yourself** (needs an OpenAI API key; the tables it reads are committed, so no Databricks access is needed):
+
+```bash
+uv sync
+printf 'OPENAI_API_KEY=your-key\nOPENAI_MODEL=gpt-6.2-sol\n' > .env      # .env is gitignored
+uv run --env-file .env python scripts/ask.py "Which manufacturer has the lowest simple-rule alert rate?"
+uv run --env-file .env python scripts/agent_eval.py --model gpt-6.2-sol  # rerun the eval (about $0.20; overwrites results/agent_eval/runs/)
+```
+
+`ask.py` prints each tool call to stderr and the answer to stdout. `--model` overrides `OPENAI_MODEL`, and
+`--trace out.json` saves the full trace.
+
 ## Limitations
 
 - One fleet in one environment: the methods transfer, the specific rates do not.
