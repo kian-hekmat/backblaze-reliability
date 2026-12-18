@@ -18,6 +18,7 @@ from openai import OpenAI
 from reliability import qa_tools
 
 MAX_STEPS = 8
+EFFORT = "medium"  # set explicitly so runs are reproducible; the API default is not documented per model
 DB_PATH = qa_tools.ROOT / "data" / "qa.duckdb"
 
 SYSTEM = """You answer questions about a reliability analysis of Backblaze's public hard-drive data \
@@ -78,14 +79,15 @@ def call_tool(con, name: str, arguments: str) -> str:
     return f"ERROR: unknown tool '{name}'"
 
 
-def run_agent(question: str, client, model: str, con, max_steps: int = MAX_STEPS) -> dict:
+def run_agent(question: str, client, model: str, con, max_steps: int = MAX_STEPS, effort: str = EFFORT) -> dict:
     """Run the tool loop for one question. Returns a trace: every tool call, the answer, and token usage."""
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
-    trace = {"question": question, "model": model, "tool_calls": [], "answer": None,
+    trace = {"question": question, "model": model, "effort": effort, "tool_calls": [], "answer": None,
              "stop": "step_limit", "steps_used": 0, "prompt_tokens": 0, "completion_tokens": 0}
 
     for step in range(1, max_steps + 1):
-        resp = client.chat.completions.create(model=model, messages=messages, tools=TOOLS)
+        resp = client.chat.completions.create(
+            model=model, messages=messages, tools=TOOLS, reasoning_effort=effort)
         trace["steps_used"] = step
         if resp.usage:
             trace["prompt_tokens"] += resp.usage.prompt_tokens
@@ -121,18 +123,20 @@ def main():
     p.add_argument("question")
     p.add_argument("--model", default=os.environ.get("OPENAI_MODEL"))
     p.add_argument("--max-steps", type=int, default=MAX_STEPS)
+    p.add_argument("--effort", default=EFFORT,
+                   choices=["none", "minimal", "low", "medium", "high", "xhigh", "max"])
     p.add_argument("--trace", type=Path, help="write the full trace as JSON to this file")
     args = p.parse_args()
     if not args.model:
         p.error("set OPENAI_MODEL in .env or pass --model")
 
     con = qa_tools.open_db(DB_PATH)
-    trace = run_agent(args.question, OpenAI(), args.model, con, args.max_steps)
+    trace = run_agent(args.question, OpenAI(), args.model, con, args.max_steps, args.effort)
 
     for c in trace["tool_calls"]:
         status = c["result"].splitlines()[0] if c["error"] else f"{len(c['result'].splitlines())} lines"
         print(f"[{c['step']}] {c['tool']} {c['arguments']} -> {status}", file=sys.stderr)
-    print(f"stop={trace['stop']} steps={trace['steps_used']} "
+    print(f"model={trace['model']} effort={trace['effort']} stop={trace['stop']} steps={trace['steps_used']} "
           f"tokens={trace['prompt_tokens']} in / {trace['completion_tokens']} out\n", file=sys.stderr)
     print(trace["answer"] or "(no answer: step limit reached)")
     if args.trace:

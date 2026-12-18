@@ -29,8 +29,9 @@ class FakeClient:
         self.sent = []
         self.chat = NS(completions=NS(create=self.create))
 
-    def create(self, model, messages, tools):
+    def create(self, model, messages, tools, reasoning_effort):
         self.sent.append([dict(m) for m in messages])
+        self.effort = reasoning_effort
         return self.replies.pop(0)
 
 
@@ -52,6 +53,7 @@ def test_tool_result_goes_back_then_answer(con):
     assert tool_msg == {"role": "tool", "tool_call_id": "c1", "content": "n\n66"}
     assert client.sent[1][-2]["tool_calls"][0]["id"] == "c1"
     assert trace["prompt_tokens"] == 200 and trace["completion_tokens"] == 20
+    assert client.effort == "medium" and trace["effort"] == "medium"
 
 
 def test_sql_error_is_sent_back_and_flagged(con):
