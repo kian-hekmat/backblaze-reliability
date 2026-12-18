@@ -1,0 +1,54 @@
+{
+  "Q1": {
+    "model": "HGST HUH721212ALN604",
+    "drives": 10957,
+    "bayes_afr": 4.34,
+    "bayes_afr_lo": 3.58,
+    "bayes_afr_hi": 5.33,
+    "wrong_if_no_filter": "ST12000NM0007",
+    "wrong_if_no_filter_drives": 1218
+  },
+  "Q2": {
+    "lightgbm": {
+      "missed": 183,
+      "missed_with_no_signal": 181
+    },
+    "logistic": {
+      "missed": 285,
+      "missed_with_no_signal": 284
+    },
+    "simple_rule": {
+      "missed": 348,
+      "missed_with_no_signal": 346
+    }
+  },
+  "Q3": {
+    "failed_drives": 1459,
+    "rule_7d": 1052,
+    "lightgbm_7d": 1204,
+    "both_7d": 1049,
+    "wrong_rule_gt7": 1045,
+    "wrong_lightgbm_gt7": 1197
+  },
+  "Q4": {
+    "lightgbm": {
+      "never_flagged": 183,
+      "pct": 12.5
+    },
+    "simple_rule": {
+      "never_flagged": 348,
+      "pct": 23.9
+    }
+  },
+  "Q5": {
+    "models": 26,
+    "min_failures": 33,
+    "decreasing": 4,
+    "shape_k_below_1": 10
+  },
+  "Q6": {
+    "toshiba_failed_test_period": 440,
+    "no_signal": 158,
+    "pct": 35.9
+  }
+}
