@@ -46,7 +46,7 @@ def main():
 
     rows = []
     for qid, question in questions.items():
-        con = qa_tools.open_db(qa_tools.ROOT / "data" / "qa_eval.duckdb")  # fresh database per question
+        con = qa_tools.open_db(qa_tools.ROOT / "data" / f"qa_eval_{args.model}.duckdb")  # fresh database per question
         trace = run_agent(question, client, args.model, con, MAX_STEPS, args.effort)
         con.close()
         trace["id"] = qid
