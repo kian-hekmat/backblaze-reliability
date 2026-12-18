@@ -55,7 +55,7 @@ TABLES = {
     "ew_metrics": {
         "path": "results/phase5/metrics_30d.csv",
         "description": (
-            "Early warning, 30-day horizon, held-out test period, whole fleet. One row per alert model (simple_rule = "
+            "Early warning, 30-day horizon, held-out test period 2025-07-01 to 2026-06-30, whole fleet. One row per alert model (simple_rule = "
             "any of SMART 5/187/188/197/198 raw nonzero; logistic; lightgbm) per alert budget (budget_per_1000 = "
             "alerts per 1,000 drive-days; matches_rule_budget marks the budget equal to the simple rule's). "
             "Drive-day metrics: pr_auc, recall, precision, false_alarms_per_1000. Drive-level: failed_drives, "
@@ -66,14 +66,14 @@ TABLES = {
     "ew_metrics_by_manufacturer": {
         "path": "results/phase5/metrics_by_manufacturer_30d.csv",
         "description": (
-            "Same metrics as ew_metrics, per alert model (column 'model') and manufacturer, at the simple rule's "
+            "Same metrics as ew_metrics (test period 2025-07-01 to 2026-06-30), per alert model (column 'model') and manufacturer, at the simple rule's "
             "alert budget only. SMART 187/188 are effectively reported by Seagate drives only."
         ),
     },
     "ew_tradeoff": {
         "path": "results/phase5/tradeoff_30d.csv",
         "description": (
-            "Early warning, 30-day horizon: one row per alert model per alert budget (budget_per_1000 alerts per "
+            "Early warning, 30-day horizon, test period 2025-07-01 to 2026-06-30: one row per alert model per alert budget (budget_per_1000 alerts per "
             "1,000 drive-days) with recall, precision and false_alarms_per_1000 (drive-day level). The simple rule "
             "has a single row at its own budget."
         ),
@@ -81,7 +81,7 @@ TABLES = {
     "ew_lead_times": {
         "path": "results/phase5/lead_times_30d.csv",
         "description": (
-            "One row per drive that failed in the test period. Columns simple_rule, logistic, lightgbm = days "
+            "One row per drive that failed in the test period (2025-07-01 to 2026-06-30); no failure dates. Columns simple_rule, logistic, lightgbm = days "
             "between that alert model's first alert and the failure, at the simple rule's alert budget; NULL = "
             "never alerted (missed). any_signal = 1 if any critical SMART attribute became nonzero before failure."
         ),
